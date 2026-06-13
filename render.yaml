@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: gsil-production-mvp
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: GSIL_AUTH_MODE
+        value: demo
+      - key: GSIL_AI_PROVIDER
+        value: rules
+      - key: GSIL_STORE
+        value: json

@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GSIL - Global Signal Intelligence Layer</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <span class="brand-mark">G</span>
+        <div>
+          <strong>GSIL</strong>
+          <small>Signal Intelligence</small>
+        </div>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="dashboard" type="button">Dashboard</button>
+        <button class="nav-item" data-view="vendors" type="button">Vendors</button>
+        <button class="nav-item" data-view="signals" type="button">Approval Gate</button>
+        <button class="nav-item" data-view="tasks" type="button">Task Board</button>
+        <button class="nav-item" data-view="compare" type="button">Compare</button>
+        <button class="nav-item" data-view="approval-pack" type="button">Approval Pack</button>
+        <button class="nav-item" data-view="sources" type="button">Sources</button>
+        <button class="nav-item" data-view="internal" type="button">Internal Gate</button>
+        <button class="nav-item" data-view="connectors" type="button">Connectors</button>
+        <button class="nav-item" data-view="settings" type="button">Settings</button>
+        <button class="nav-item" data-view="monitoring" type="button">Monitoring</button>
+        <button class="nav-item" data-view="audit" type="button">Audit Trail</button>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="live-dot"></span>
+        <div>
+          <strong id="autoPullStatus">Auto-pull active</strong>
+          <small id="autoPullDetail">Demo pull runs while this page is open</small>
+        </div>
+        <button class="auto-pull-toggle" id="autoPullToggle" type="button">Pause</button>
+      </div>
+    </aside>
+
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Amadeus GCC Vendor Intelligence</p>
+          <h1>Global Signal Intelligence Layer</h1>
+        </div>
+        <label class="search">
+          <span>Search</span>
+          <input id="globalSearch" type="search" placeholder="Find vendor, signal, source">
+        </label>
+        <button class="icon-btn" id="notifyBtn" type="button" aria-label="Notifications">
+          <span class="bell"></span>
+          <b id="notificationCount">6</b>
+        </button>
+        <label class="role-switcher">
+          <span>Role</span>
+          <select id="roleSwitcher" aria-label="Demo role">
+            <option value="procurement_head">Procurement Head</option>
+            <option value="analyst">Analyst</option>
+            <option value="admin">Admin</option>
+            <option value="viewer">Viewer</option>
+          </select>
+        </label>
+      </header>
+
+      <section id="dashboard" class="view active" aria-labelledby="dashboardTitle">
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">Executive View</p>
+            <h2 id="dashboardTitle">Monday morning vendor truth</h2>
+          </div>
+          <button class="primary-btn" id="runPullBtn" type="button">Run auto-pull now</button>
+        </div>
+
+        <div class="metric-grid" id="metricGrid"></div>
+
+        <div class="dashboard-grid">
+          <section class="panel portfolio-panel">
+            <div class="section-title">
+              <h3>Portfolio Health</h3>
+              <span id="portfolioUpdated">Live</span>
+            </div>
+            <div class="portfolio-bars" id="portfolioBars"></div>
+            <div class="portfolio-insights" id="portfolioInsights"></div>
+            <div class="portfolio-actions" id="portfolioActions"></div>
+          </section>
+
+          <section class="panel">
+            <div class="section-title">
+              <h3>Top Risks This Week</h3>
+              <span>AI relevance gated</span>
+            </div>
+            <div id="riskList" class="risk-list"></div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="section-title">
+            <h3>Executive Action Cockpit</h3>
+            <span>Recommended next moves</span>
+          </div>
+          <div class="action-cockpit" id="actionCockpit"></div>
+        </section>
+
+        <div class="dashboard-grid">
+          <section class="panel">
+            <div class="section-title">
+              <h3>Vendor 360</h3>
+              <select id="vendor360Select" aria-label="Vendor 360 vendor"></select>
+            </div>
+            <div id="vendor360Panel"></div>
+          </section>
+          <section class="panel">
+            <div class="section-title">
+              <h3>Scenario Simulator</h3>
+              <span>What-if PRISM movement</span>
+            </div>
+            <div class="scenario-tool">
+              <label>
+                Vendor
+                <select id="scenarioVendor"></select>
+              </label>
+              <label>
+                Scenario
+                <select id="scenarioType">
+                  <option value="sla-delay">Delivery SLA pressure</option>
+                  <option value="coupa-savings">Coupa savings improvement</option>
+                  <option value="invoice-risk">Invoice exception spike</option>
+                  <option value="specialist-capacity">Specialist capacity improvement</option>
+                </select>
+              </label>
+              <button class="secondary-btn" id="runScenarioBtn" type="button">Run scenario</button>
+              <div id="scenarioResult" class="scenario-result"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel">
+            <div class="section-title">
+              <h3>Vendor Risk Heatmap</h3>
+              <span>PRISM concentration view</span>
+            </div>
+            <div id="riskHeatmap" class="heatmap"></div>
+          </section>
+          <section class="panel">
+            <div class="section-title">
+              <h3>Business Value Tracker</h3>
+              <span>Demo benefits</span>
+            </div>
+            <div id="businessValueTracker" class="value-tracker"></div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="section-title">
+            <h3>Vendor Scorecards</h3>
+            <div class="segmented">
+              <button class="active" data-filter="all" type="button">All</button>
+              <button data-filter="red" type="button">Executive Attention</button>
+              <button data-filter="amber" type="button">Performance Watch</button>
+              <button data-filter="green" type="button">Strategic Advantage</button>
+            </div>
+          </div>
+          <div class="vendor-grid" id="vendorGrid"></div>
+        </section>
+      </section>
+
+      <section id="vendors" class="view" aria-labelledby="vendorsTitle">
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">Vendor Control</p>
+            <h2 id="vendorsTitle">Schedules, specialist handling, and PRISM weights</h2>
+          </div>
+        </div>
+        <form class="vendor-form panel" id="vendorForm">
+          <input id="vendorName" type="text" placeholder="Vendor name" required>
+          <input id="vendorCategory" type="text" placeholder="Category" required>
+          <select id="vendorTier">
+            <option>Strategic</option>
+            <option>Core</option>
+            <option>Specialist</option>
+            <option>Watchlist</option>
+            <option>Tactical</option>
+          </select>
+          <select id="vendorSchedule">
+            <option>Daily</option>
+            <option>Weekly</option>
+            <option>Manual</option>
+          </select>
+          <label class="toggle vendor-specialist">
+            <input id="vendorSpecialist" type="checkbox">
+            Specialist
+          </label>
+          <button class="primary-btn" type="submit">Add vendor</button>
+        </form>
+        <div class="vendor-table" id="vendorTable"></div>
+      </section>
+
+      <section id="signals" class="view" aria-labelledby="signalsTitle">
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">Human Approval Gate</p>
+            <h2 id="signalsTitle">Review signals before they move scores</h2>
+          </div>
+          <div class="action-row">
+            <button class="secondary-btn" id="bulkRejectBtn" type="button">Reject low confidence</button>
+            <button class="primary-btn" id="bulkApproveBtn" type="button">Approve high confidence</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          <select id="signalTypeFilter" aria-label="Signal type">
+            <option value="all">All signal types</option>
+            <option value="Financial">Financial</option>
+            <option value="Operational">Operational</option>
+            <option value="Risk">Risk</option>
+            <option value="People">People</option>
+          </select>
+          <select id="signalSentimentFilter" aria-label="Signal sentiment">
+            <option value="all">All sentiment</option>
+            <option value="Positive">Positive</option>
+            <option value="Negative">Negative</option>
+          </select>
+          <select id="signalVendorFilter" aria-label="Signal vendor"></select>
+        </div>
+        <div class="signal-list" id="signalList"></div>
+      </section>
+
+      <section id="tasks" class="view" aria-labelledby="tasksTitle">
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">Procurement Execution</p>
+            <h2 id="tasksTitle">Task board for signal follow-through</h2>
+          </div>
+          <button class="primary-btn" id="addDemoTaskBtn" type="button">Add demo task</button>
+        </div>
+        <div class="task-board" id="taskBoard"></div>
+      </section>
+
+      <section id="compare" class="view" aria-labelledby="compareTitle">
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">Sourcing Support</p>
+            <h2 id="compareTitle">Compare vendors side by side</h2>
+          </div>
+        </div>
+        <div class="compare-controls panel">
+          <label>Vendor A<select id="compareVendorA"></select></label>
+          <label>Vendor B<select id="compareVendorB"></select></label>
+          <label>Vendor C<select id="compareVendorC"></select></label>
+        </div>
+        <div id="compareMatrix" class="compare-matrix"></div>
+      </section>
+
+      <section id="approval-pack" class="view" aria-labelledby="approvalPackTitle">
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">Leadership Readout</p>
+            <h2 id="approvalPackTitle">Meeting approval pack generator</h2>
+          </div>
+          <button class="primary-btn" id="generateApprovalPackBtn" type="button">Generate approval pack</button>
+        </div>
+        <div class="approval-pack-grid">
+          <section class="panel">
+            <div class="section-title">
+              <h3>Approval Narrative</h3>
+              <span>Auto-generated</span>
+            </div>
+            <div id="approvalNarrative" class="approval-narrative"></div>
+          </section>
+          <section class="panel">
+            <div class="section-title">
+              <h3>Approval Ask</h3>
+              <span>Decision framing</span>
+            </div>
+            <div id="approvalAsk" class="approval-ask"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="sources" class="view" aria-labelledby="sourcesTitle">
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">Client Source Library</p>
+            <h2 id="sourcesTitle">Manage credible signal sources</h2>
+          </div>
+        </div>
+        <form class="source-form" id="sourceForm">
+          <input id="sourceName" type="text" placeholder="Source name" required>
+          <input id="sourceUrl" type="url" placeholder="https://source.example" required>
+          <select id="sourceCategory">
+            <option>Financial News</option>
+            <option>Industry Data</option>
+            <option>Regulatory</option>
+            <option>People Data</option>
+            <option>Business News</option>
+          </select>
+          <select id="sourceConfidence">
+            <option>High</option>
+            <option>Medium</option>
+            <option>Low</option>
+          </select>
+          <button class="primary-btn" type="submit">Add source</button>
+        </form>
+        <div class="source-list" id="sourceList"></div>
+      </section>
+
+      <section id="internal" class="view" aria-labelledby="internalTitle">
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">Amadeus Internal Data Gate</p>
+            <h2 id="internalTitle">Upload or paste internal vendor evidence</h2>
+          </div>
+        </div>
+        <div class="internal-grid">
+          <form class="internal-form panel" id="internalForm">
+            <label>
+              Vendor
+              <select id="internalVendor"></select>
+            </label>
+            <label>
+              PRISM dimension
+              <select id="internalDimension">
+                <option value="P">P - Performance</option>
+                <option value="R">R - Risk Profile</option>
+                <option value="I">I - Integration</option>
+                <option value="S">S - Score & Value</option>
+                <option value="M">M - Market Fit</option>
+              </select>
+            </label>
+            <label>
+              Internal influence
+              <input id="internalWeight" type="range" min="10" max="60" value="30">
+              <span id="internalWeightValue">30% internal / 70% external</span>
+            </label>
+            <label>
+              Period
+              <input id="internalPeriod" type="month" value="2026-06">
+            </label>
+            <label>
+              Evidence
+              <textarea id="internalEvidence" rows="7" placeholder="Paste SLA breach notes, CSAT summary, invoice insight, audit finding, or delivery update" required></textarea>
+            </label>
+            <button class="primary-btn" type="submit">Save and recalculate</button>
+          </form>
+          <section class="panel">
+            <div class="section-title">
+              <h3>Latest Internal Inputs</h3>
+              <span>Feeds PRISM after approval</span>
+            </div>
+            <div id="internalFeed" class="audit-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="audit" class="view" aria-labelledby="auditTitle">
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">Defensible Decisions</p>
+            <h2 id="auditTitle">Signal audit trail and score history</h2>
+          </div>
+          <div class="action-row">
+            <button class="secondary-btn" id="downloadQuarterBtn" type="button">Download quarterly report</button>
+            <button class="secondary-btn" id="downloadFyBtn" type="button">Download FY report</button>
+            <button class="primary-btn" id="qbrBtn" type="button">Generate QBR snapshot</button>
+          </div>
+        </div>
+        <div class="dashboard-grid">
+          <section class="panel">
+            <div class="section-title">
+              <h3>Score History</h3>
+              <select id="historyVendor"></select>
+            </div>
+            <svg id="historyChart" class="history-chart" viewBox="0 0 720 260" role="img" aria-label="PRISM score history chart"></svg>
+            <div id="qbrSnapshotPanel" class="qbr-snapshot"></div>
+          </section>
+          <section class="panel">
+            <div class="section-title">
+              <h3>Audit Trail</h3>
+              <span id="auditCount"></span>
+            </div>
+            <div id="auditList" class="audit-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="connectors" class="view" aria-labelledby="connectorsTitle">
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">Integration Shell</p>
+            <h2 id="connectorsTitle">Connector status and failed feeds</h2>
+          </div>
+          <button class="primary-btn" id="simulateFailureBtn" type="button">Simulate failure</button>
+        </div>
+        <div class="metric-grid" id="connectorMetrics"></div>
+        <div class="connector-grid" id="connectorGrid"></div>
+        <section class="panel">
+          <div class="section-title">
+            <h3>Failed Feed Queue</h3>
+            <span>Retries and owner routing</span>
+          </div>
+          <div class="audit-list" id="failedFeedList"></div>
+        </section>
+      </section>
+
+      <section id="settings" class="view" aria-labelledby="settingsTitle">
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">Admin Settings</p>
+            <h2 id="settingsTitle">Thresholds, schedules, and governance defaults</h2>
+          </div>
+          <button class="primary-btn" id="saveSettingsBtn" type="button">Save settings</button>
+        </div>
+        <div class="settings-grid">
+          <section class="panel settings-panel">
+            <div class="section-title">
+              <h3>Review Thresholds</h3>
+              <span>Demo policy</span>
+            </div>
+            <label>Fast-track confidence<input id="fastTrackConfidence" type="range" min="50" max="95" value="70"><span id="fastTrackValue">70%</span></label>
+            <label>Low-confidence rejection<input id="lowConfidenceThreshold" type="range" min="10" max="60" value="45"><span id="lowConfidenceValue">45%</span></label>
+            <label>Score drop alert<input id="scoreDropThreshold" type="range" min="1" max="20" value="8"><span id="scoreDropValue">0.8</span></label>
+          </section>
+          <section class="panel settings-panel">
+            <div class="section-title">
+              <h3>PRISM Governance</h3>
+              <span>Current policy</span>
+            </div>
+            <label class="toggle"><input id="humanGateRequired" type="checkbox" checked>Human approval required before score changes</label>
+            <label class="toggle"><input id="auditLocked" type="checkbox" checked>Lock approved audit events</label>
+            <label class="toggle"><input id="specialistApproval" type="checkbox" checked>Require Procurement Head approval for Specialist override</label>
+          </section>
+        </div>
+        <section class="panel">
+          <div class="section-title">
+            <h3>Demo Access Roles</h3>
+            <span id="currentRoleLabel"></span>
+          </div>
+          <div class="role-grid" id="roleGrid"></div>
+        </section>
+      </section>
+
+      <section id="monitoring" class="view" aria-labelledby="monitoringTitle">
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">Production Operations</p>
+            <h2 id="monitoringTitle">Health, uploads, and AI explainability</h2>
+          </div>
+        </div>
+        <div class="metric-grid" id="monitoringMetrics"></div>
+        <div class="dashboard-grid">
+          <section class="panel">
+            <div class="section-title">
+              <h3>AI Explanation Panel</h3>
+              <span>Pending signals</span>
+            </div>
+            <div class="audit-list" id="aiExplanationList"></div>
+          </section>
+          <section class="panel">
+            <div class="section-title">
+              <h3>Data Upload History</h3>
+              <span>Internal gate activity</span>
+            </div>
+            <div class="audit-list" id="uploadHistoryList"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="modal-backdrop" id="actionModal" hidden>
+      <section class="action-modal" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Procurement workspace</p>
+            <h2 id="actionModalTitle">Action details</h2>
+          </div>
+          <button class="icon-close" id="closeActionModal" type="button" aria-label="Close action details">×</button>
+        </div>
+        <div class="modal-content" id="actionModalContent"></div>
+      </section>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>

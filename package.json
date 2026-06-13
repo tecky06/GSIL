@@ -1,0 +1,20 @@
+{
+  "name": "gsil-production-mvp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "start:postgres": "GSIL_STORE=postgres node server.js",
+    "dev": "node server.js",
+    "check": "node --check server.js && node --check src/routes/api.js && node --check src/services/aiRelevance.js && node --check public/app.js && node --check scripts/export-json-to-sql.js",
+    "db:export-json": "node scripts/export-json-to-sql.js",
+    "db:up": "docker compose up -d postgres"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: gsil-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gsil
+      POSTGRES_USER: gsil
+      POSTGRES_PASSWORD: gsil_dev_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - gsil_postgres_data:/var/lib/postgresql/data
+      - ./db/migrations/001_initial/schema.sql:/docker-entrypoint-initdb.d/001_initial.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gsil -d gsil"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  gsil_postgres_data:

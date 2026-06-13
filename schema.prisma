@@ -1,0 +1,227 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  PROCUREMENT_HEAD
+  ANALYST
+  VIEWER
+}
+
+enum ScheduleMode {
+  DAILY
+  WEEKLY
+  MANUAL
+}
+
+enum HealthStatus {
+  HEALTHY
+  DEGRADED
+  FAILED
+  PAUSED
+}
+
+enum ConfidenceTier {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum SignalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum Sentiment {
+  POSITIVE
+  NEGATIVE
+  NEUTRAL
+}
+
+enum PrismDimension {
+  P
+  R
+  I
+  S
+  M
+}
+
+enum InternalInputStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  role      UserRole @default(VIEWER)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  reviews        SignalReview[]
+  internalInputs InternalInput[]
+  auditLogs      AuditLog[]
+}
+
+model Vendor {
+  id          String       @id
+  name        String
+  category    String
+  tier        String
+  schedule    ScheduleMode @default(DAILY)
+  lastPullAt  DateTime?
+  nextPullAt  DateTime?
+  status      HealthStatus @default(HEALTHY)
+  specialist  Boolean      @default(false)
+  currentScore Decimal     @db.Decimal(4, 2)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  prismScores    PrismScore[]
+  scoreHistory   ScoreHistory[]
+  signals        Signal[]
+  internalInputs InternalInput[]
+}
+
+model Source {
+  id          String         @id @default(cuid())
+  name        String
+  url         String
+  category    String
+  confidence  ConfidenceTier @default(MEDIUM)
+  active      Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  connector Connector?
+  signals   Signal[]
+}
+
+model Connector {
+  id          String       @id @default(cuid())
+  name        String
+  type        String
+  category    String
+  status      HealthStatus @default(HEALTHY)
+  owner       String
+  lastSyncAt  DateTime?
+  nextSyncAt  DateTime?
+  lastError   String?
+  retryCount  Int          @default(0)
+  sourceId    String?      @unique
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  source Source? @relation(fields: [sourceId], references: [id])
+}
+
+model Signal {
+  id             String         @id @default(cuid())
+  vendorId       String
+  sourceId       String?
+  sourceName     String
+  title          String
+  summary        String
+  signalType     String
+  sentiment      Sentiment
+  dimension      PrismDimension
+  confidence     Int
+  impact         Int
+  status         SignalStatus   @default(PENDING)
+  aiProvider     String?
+  aiExplanation  String?
+  createdAt      DateTime       @default(now())
+  reviewedAt     DateTime?
+
+  vendor  Vendor @relation(fields: [vendorId], references: [id])
+  source  Source? @relation(fields: [sourceId], references: [id])
+  reviews SignalReview[]
+}
+
+model SignalReview {
+  id              String       @id @default(cuid())
+  signalId        String
+  reviewerId      String
+  decision        SignalStatus
+  adjustedImpact  Int?
+  adjustedDimension PrismDimension?
+  editedSummary   String?
+  rejectionReason String?
+  createdAt       DateTime     @default(now())
+
+  signal   Signal @relation(fields: [signalId], references: [id])
+  reviewer User   @relation(fields: [reviewerId], references: [id])
+}
+
+model InternalInput {
+  id          String              @id @default(cuid())
+  vendorId    String
+  createdById String?
+  period      String
+  feedType    String
+  dimension   PrismDimension
+  evidence    String
+  metricName  String?
+  metricValue String?
+  weight      Int
+  status      InternalInputStatus @default(APPROVED)
+  createdAt   DateTime            @default(now())
+
+  vendor    Vendor @relation(fields: [vendorId], references: [id])
+  createdBy User?  @relation(fields: [createdById], references: [id])
+}
+
+model PrismScore {
+  id        String         @id @default(cuid())
+  vendorId  String
+  dimension PrismDimension
+  value     Decimal        @db.Decimal(4, 2)
+  weight    Decimal        @db.Decimal(4, 2)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  vendor Vendor @relation(fields: [vendorId], references: [id])
+
+  @@unique([vendorId, dimension])
+}
+
+model ScoreHistory {
+  id            String   @id @default(cuid())
+  vendorId      String
+  score         Decimal  @db.Decimal(4, 2)
+  triggerType   String
+  triggerId     String?
+  explanation   String?
+  createdAt     DateTime @default(now())
+
+  vendor Vendor @relation(fields: [vendorId], references: [id])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actorName String
+  action    String
+  entityType String?
+  entityId   String?
+  metadata   Json?
+  createdAt DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
